@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AEGIS Auth"><meta name="theme-color" content="#000000"><title>AEGIS Authenticator</title>
+<style>
+:root{--bg:#000;--card:#0e0e0e;--line:#2a2a2a;--tx:#e6eef7;--dim:#8ea3b8;--ok:#2f9e6b;--no:#c0453d;--ac:#4a90d9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px -apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px 24px}
+.w{max-width:440px;margin:0 auto}
+h1{font-size:17px;letter-spacing:.14em;margin:18px 0 2px;font-weight:600;user-select:none}.sub{color:var(--dim);font-size:12px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.kv{display:grid;grid-template-columns:100px 1fr;gap:6px 10px;font-size:13px;margin:10px 0 14px}.kv span:nth-child(odd){color:var(--dim)}
+.row{display:flex;gap:10px}button{flex:1;padding:14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--tx);font-size:16px;font-weight:600}
+.ap{background:var(--ok);border-color:var(--ok)}.dn{border-color:var(--no);color:#ff8d85}
+.empty{color:var(--dim);text-align:center;padding:26px 0;font-size:14px}.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.h{font-size:12px;color:var(--dim);letter-spacing:.1em;margin:20px 0 8px}.li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.li b{font-weight:600}.okc{color:#5fd49b}.noc{color:#ff8d85}
+.big{text-align:center;padding:30px 0}.big div{font-size:46px}
+#lock{position:fixed;inset:0;background:#000;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;transition:opacity .5s,transform .5s}
+#lock.gone{opacity:0;transform:scale(1.08);pointer-events:none}
+.logo{width:74px;height:74px;border-radius:20px;border:2px solid var(--ac);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--ac);animation:pop .9s cubic-bezier(.2,1.4,.4,1) both,glow 2.4s ease-in-out infinite .9s}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes glow{50%{box-shadow:0 0 28px rgba(74,144,217,.55)}}
+.lt{letter-spacing:.2em;font-weight:600;margin:16px 0 4px;animation:up .8s .3s both}.ls{color:var(--dim);font-size:12px;animation:up .8s .5s both;min-height:16px}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#dots{display:flex;gap:14px;margin:26px 0 8px;animation:up .8s .7s both}#dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--dim);transition:.15s}#dots i.f{background:var(--tx);border-color:var(--tx)}
+#dots.sh{animation:sh .45s}@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.stp{width:100%;max-width:300px;display:flex;flex-direction:column;align-items:center;margin-top:18px;animation:up .6s both}.stp input{width:100%;padding:14px;margin-bottom:10px;border-radius:10px;border:1px solid var(--line);background:#0e0e0e;color:var(--tx);font-size:16px}.pb{width:100%;flex:none;margin-bottom:10px}.gh{border:0;color:var(--dim);font-weight:400;font-size:14px}
+#pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px;margin-top:18px;animation:up .8s .9s both}
+#pad button{flex:none;width:74px;height:74px;border-radius:50%;padding:0;font-size:26px;font-weight:400;background:#141414;border:1px solid #222}#pad button:active{background:#2a2a2a}#pad .e{visibility:hidden}
+#chk{display:none;width:74px;height:74px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ac);animation:spin .8s linear infinite}
+#chk.ok{animation:none;border-color:var(--ok);color:var(--ok);font-size:38px;align-items:center;justify-content:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+#app.in{animation:up .6s both}
+</style></head><body><div id="lock"><div class="logo">&#9672;</div><div class="lt">AEGIS AUTHENTICATOR</div><div class="ls" id="lmsg"></div>
+<div id="s1" class="stp"><input id="lu" placeholder="Username" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"><input id="lp" type="password" placeholder="Password" autocomplete="off"><button class="pb" id="b1">Continue</button></div>
+<div id="s2" class="stp" style="display:none"><button class="pb" data-m="code">Unique access code</button><button class="pb" data-m="pin">6-digit PIN</button></div>
+<div id="s3" class="stp" style="display:none"><input id="lc" type="password" placeholder="Unique access code" autocapitalize="off" autocomplete="off"><button class="pb" id="b3">Verify</button><button class="pb gh" data-m="back">Use another method</button></div>
+<div id="s4" class="stp" style="display:none"><div id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button class="e"></button><button>0</button><button id="bk">&#9003;</button></div></div>
+<div id="chk"></div></div>
+<div id="app" style="visibility:hidden"><div class="w">
+<h1 id="t">AEGIS AUTHENTICATOR</h1><div class="sub"><span class="pulse"></span>Authorised device · Vishwajit Natarajan</div>
+<div id="req"></div>
+<div class="h">PAIRING</div><div class="card"><div style="font-size:12px;color:var(--dim);margin-bottom:8px">Enter the same pairing code as in AEGIS, Sign-in security.</div><div class="row"><input id="pc" autocapitalize="off" spellcheck="false" placeholder="pairing code" style="flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:15px"><button id="pcs" style="flex:0 0 90px">Link</button></div><div id="pst" style="font-size:12px;color:var(--dim);margin-top:8px"></div></div><div class="h">RECENT ACTIVITY</div><div id="log"></div>
+</div></div>
+<script>
+(function(){try{
+var Q=function(i){return document.getElementById(i)},U="Vish1702",PW="Ninja1702",CODE="170204",PIN="170204",v="",lk=false,fails=0,mode="";
+function msg(t,bad){var m=Q("lmsg");m.textContent=t||"";m.style.color=bad?"#ff8d85":""}
+function show(n){["s1","s2","s3","s4"].forEach(function(x){Q(x).style.display=x===n?"flex":"none"});msg("")}
+function dots(){var d=document.querySelectorAll("#dots i");for(var i=0;i<6;i++)d[i].className=i<v.length?"f":""}
+function bad(t){fails++;if(fails>=3){lk=true;show("");msg("Terminal locked. Too many attempts.",true);return}msg(t,true);if(navigator.vibrate)try{navigator.vibrate(200)}catch(e){}}
+function ok(){lk=true;show("");msg("Verifying…");var c=Q("chk");c.style.display="flex";setTimeout(function(){c.className="ok";c.textContent="\u2713";msg("Authorised")},900);setTimeout(function(){Q("app").style.visibility="visible";Q("app").className="in";Q("lock").className="gone"},1700)}
+Q("b1").onclick=function(){if(lk)return;if(Q("lu").value.trim()===U&&Q("lp").value===PW){fails=0;show("s2")}else bad("Credentials not recognised.")};
+Q("lp").onkeydown=function(e){if(e.key==="Enter")Q("b1").click()};
+Q("s2").onclick=Q("s3").onclick=Q("s4").onclick=function(e){var b=e.target.closest("[data-m]");if(!b)return;var m=b.getAttribute("data-m");mode=m;if(m==="back")show("s2");else if(m==="code"){Q("lc").value="";show("s3");Q("lc").focus()}else{v="";dots();show("s4")}};
+Q("b3").onclick=function(){if(lk)return;if(Q("lc").value.trim()===CODE)ok();else{Q("lc").value="";bad("Access code not recognised.")}};
+Q("lc").onkeydown=function(e){if(e.key==="Enter")Q("b3").click()};
+function key(k){if(lk)return;if(k==="b"){v=v.slice(0,-1);dots();return}if(v.length>=6)return;v+=k;dots();if(v.length===6)setTimeout(function(){if(v===PIN)ok();else{var d=Q("dots");d.className="sh";bad("Incorrect PIN.");setTimeout(function(){d.className="";v="";dots()},450)}},180)}
+Q("pad").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.className==="e")return;key(b.id==="bk"?"b":b.textContent)});
+document.addEventListener("keydown",function(e){if(mode==="pin"&&Q("s4").style.display!=="none"){if(/^\d$/.test(e.key))key(e.key);else if(e.key==="Backspace")key("b")}});
+mode="pin";show("s4");msg("Enter your 6-digit PIN")}catch(x){}})();
+</script>
+<script>window.onerror=function(){return true};
+var $=function(i){return document.getElementById(i)};
+function ld(){try{return JSON.parse(localStorage.getItem("aegis_auth_log")||"[]")}catch(e){return[]}}
+function sv(a){try{localStorage.setItem("aegis_auth_log",JSON.stringify(a.slice(0,30)))}catch(e){}}
+function hm(d){d=d||new Date();return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+var cur=null,T=null,ES=null;
+function gp(){try{return localStorage.getItem("aegis_auth_pair")||""}catch(e){return""}}
+function seen(id){try{var a=JSON.parse(localStorage.getItem("aegis_auth_seen")||"[]");return a.indexOf(id)>-1}catch(e){return false}}
+function mark(id){try{var a=JSON.parse(localStorage.getItem("aegis_auth_seen")||"[]");a.unshift(id);localStorage.setItem("aegis_auth_seen",JSON.stringify(a.slice(0,50)))}catch(e){}}
+function relay(){if(ES){try{ES.close()}catch(e){}ES=null}var p=gp();$("pst").textContent=p?"Linked. Waiting for sign-in requests.":"Not linked.";if(!p||!window.EventSource)return;var top="https://ntfy.sh/aegis-"+p;ES=new EventSource(top+"/sse?since=2m");ES.onmessage=function(ev){try{var d=JSON.parse(ev.data);if(d.event!=="message")return;var m=JSON.parse(d.message);if(m.t==="res"){mark(m.id);if(cur&&cur.id===m.id)idle();return}if(m.t!=="req"||seen(m.id)||Date.now()-m.ts>120000||cur)return;arrive(m.m,m.id)}catch(e){}}}
+function send(o){var p=gp();if(!p)return;try{fetch("https://ntfy.sh/aegis-"+p,{method:"POST",body:JSON.stringify(o)}).catch(function(){})}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function showLog(){var l=ld();$("log").innerHTML=l.length?l.map(function(x){return '<div class="li"><span><b>'+esc(x.m)+'</b><br><span style="color:var(--dim)">'+esc(x.t)+'</span></span><span class="'+(x.ok?"okc":"noc")+'">'+(x.ok?"Approved":"Denied")+'</span></div>'}).join(""):'<div class="empty" style="padding:10px 0">No activity yet</div>'}
+function idle(){cur=null;$("req").innerHTML='<div class="card empty">No pending sign-in requests</div>'}
+function arrive(m,id){cur={m:m||"QR code",t:hm(),id:id||""};$("req").innerHTML='<div class="card"><b>Sign-in request</b><div class="kv"><span>User</span><span>Vishwajit Natarajan</span><span>Terminal</span><span>AEGIS records system</span><span>Method</span><span>'+esc(cur.m)+'</span><span>Requested</span><span>'+hm()+'</span></div><div style="color:var(--dim);font-size:12px;margin-bottom:12px">Approve only if you initiated this request.</div><div class="row"><button class="dn" id="dn">Deny</button><button class="ap" id="ap">Approve</button></div></div>';
+ if(navigator.vibrate)try{navigator.vibrate(120)}catch(e){}
+ $("ap").onclick=function(){done(true)};$("dn").onclick=function(){done(false)}}
+function done(ok){if(cur.id){mark(cur.id);send({t:"res",id:cur.id,ok:ok})}var l=ld();l.unshift({m:cur.m,t:cur.t,ok:ok});sv(l);$("req").innerHTML='<div class="card big"><div class="'+(ok?"okc":"noc")+'">'+(ok?"✓":"✕")+'</div><b>'+(ok?"Sign-in approved":"Sign-in denied")+'</b><div style="color:var(--dim);font-size:13px;margin-top:6px">'+(ok?"The terminal has been authorised.":"The terminal has been refused access.")+'</div></div>';cur=null;showLog();clearTimeout(T);T=setTimeout(idle,3500)}
+showLog();idle();$("pc").value=gp();$("pcs").onclick=function(){var v=($("pc").value||"").toLowerCase().replace(/[^a-z0-9]/g,"");if(v&&v.length<8){$("pst").textContent="Needs 8 or more letters or numbers.";return}try{localStorage.setItem("aegis_auth_pair",v)}catch(e){}relay()};relay();
+if(/[?&]approve=/.test(location.search)){arrive("QR code")}
+var n=0,tm=null;$("t").onclick=function(){n++;clearTimeout(tm);tm=setTimeout(function(){n=0},900);if(n>=3){n=0;if(!cur)arrive("QR code")}};
+
+</script></body></html>
